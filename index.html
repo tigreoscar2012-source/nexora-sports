@@ -92,7 +92,20 @@ input {
 
 #analysis { display: none; }
 </style>
-</head>
+<style id="nexora-appearance-css">
+body{position:relative;isolation:isolate;min-height:100vh}
+#nx-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#090909}
+#nx-bg img{width:100%;height:100%;object-fit:contain;object-position:center}
+#nx-bg::after,.nx-photo::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--nx-shade,.75));pointer-events:none}
+.nx-appearance{margin:14px 0 20px;padding:12px;border:1px solid #a88b45;border-radius:12px;background:rgba(16,16,16,.92);color:#fff}
+.nx-appearance summary{color:#d4af37;cursor:pointer;font-weight:bold}
+.nx-appearance label{display:block;margin:10px 0 4px;color:#d4af37;font-size:14px}
+.nx-appearance select,.nx-appearance input{width:100%;max-width:100%;margin:0;padding:8px;font-size:14px;color:white;background:#222;border:1px solid #777;border-radius:6px}
+.nx-photo{position:relative;margin:12px 0;overflow:hidden;border-radius:8px;background:#090909}
+.nx-photo img{display:block;width:100%;height:auto;object-fit:contain}
+.nx-photo[hidden],#nx-bg[hidden]{display:none}
+#nx-photo-note{display:block;color:#ccc;font-size:12px;margin-top:8px;line-height:1.4}
+</style></head>
 
 <body>
 <header>
@@ -101,7 +114,7 @@ input {
   <p>Calendario deportivo • Versión 4.8</p>
 </header>
 
-<main>
+<main><details class="nx-appearance" open><summary>Apariencia · fondo NEXORA</summary><div class="nx-photo" id="nx-photo-preview" hidden><img id="nx-photo-img" alt="Imagen de fondo completa"></div><label for="nx-shade">Intensidad del fondo</label><select id="nx-shade"><option value="0.25">Claro · 25%</option><option value="0.5">Medio · 50%</option><option value="0.75" selected>Oscuro · 75%</option></select><label for="nx-photo-file">Seleccionar fotografía</label><input id="nx-photo-file" type="file" accept="image/png,image/jpeg,image/webp"><small id="nx-photo-note" role="status">La imagen se guarda solo en este navegador. No se sube al servidor.</small></details>
 <section class="panel">
   <h3>Selecciona una liga</h3>
   <div class="grid" id="leagues"></div>
@@ -313,5 +326,13 @@ function calculate() {
 
 renderLeagues();
 </script>
-</body>
+<script id="nexora-appearance-js">
+(()=>{const $id=id=>document.getElementById(id),shade=$id("nx-shade"),file=$id("nx-photo-file"),note=$id("nx-photo-note"),preview=$id("nx-photo-preview"),pic=$id("nx-photo-img");const bg=document.createElement("div");bg.id="nx-bg";bg.hidden=true;bg.setAttribute("aria-hidden","true");const bgPic=document.createElement("img");bgPic.alt="";bg.append(bgPic);document.body.prepend(bg);
+const K="nexora.appearance.v1.",valid=v=>typeof v==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<3000000;
+function setShade(v){if(!["0.25","0.5","0.75"].includes(v))v="0.75";shade.value=v;document.documentElement.style.setProperty("--nx-shade",v);try{localStorage.setItem(K+"shade",v)}catch{}}
+function setPhoto(v){if(!valid(v))return;pic.src=v;bgPic.src=v;preview.hidden=false;bg.hidden=false}
+try{setShade(localStorage.getItem(K+"shade")||"0.75");setPhoto(localStorage.getItem(K+"photo"))}catch{setShade("0.75")}
+shade.addEventListener("change",()=>setShade(shade.value));file.addEventListener("change",()=>{const f=file.files?.[0];if(!f)return;if(!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>2000000){note.textContent="Elige una imagen PNG, JPG o WebP de hasta 2 MB.";return}const r=new FileReader();r.onerror=()=>{note.textContent="No se pudo leer la imagen."};r.onload=()=>{if(!valid(r.result))return;const check=new Image();check.onerror=()=>{note.textContent="La imagen no es válida."};check.onload=()=>{setPhoto(r.result);try{localStorage.setItem(K+"photo",r.result);note.textContent="Imagen guardada en este navegador. No se sube al servidor."}catch{note.textContent="Imagen aplicada; el navegador no permitió guardarla."}};check.src=r.result};r.readAsDataURL(f)});
+})();
+</script></body>
 </html>
