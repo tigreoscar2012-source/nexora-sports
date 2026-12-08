@@ -19,11 +19,11 @@ body {
 header {
   padding: 25px 18px;
   text-align: center;
-  border-bottom: 1px solid #b68b35;
+  border-bottom: 1px solid #24df87;
 }
 
 h1 {
-  color: #e6b94e;
+  color: #24df87;
   margin-bottom: 5px;
 }
 
@@ -48,7 +48,7 @@ main {
 
 button {
   padding: 13px 8px;
-  border: 1px solid #a98743;
+  border: 1px solid #24df87;
   background: #252b36;
   color: white;
   border-radius: 9px;
@@ -57,7 +57,7 @@ button {
 }
 
 button.active, .gold {
-  background: #d9ab49;
+  background: #24df87;
   color: #101010;
 }
 
@@ -85,7 +85,7 @@ input {
   padding: 10px;
   margin: 8px 0;
   background: #10141c;
-  border: 1px solid #a98743;
+  border: 1px solid #24df87;
   color: white;
   border-radius: 8px;
 }
@@ -97,21 +97,21 @@ body{position:relative;isolation:isolate;min-height:100vh}
 #nx-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#090909}
 #nx-bg img{width:100%;height:100%;object-fit:contain;object-position:center}
 #nx-bg::after,.nx-photo::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--nx-shade,.75));pointer-events:none}
-.nx-appearance{margin:14px 0 20px;padding:12px;border:1px solid #a88b45;border-radius:12px;background:rgba(16,16,16,.92);color:#fff}
-.nx-appearance summary{color:#d4af37;cursor:pointer;font-weight:bold}
-.nx-appearance label{display:block;margin:10px 0 4px;color:#d4af37;font-size:14px}
+.nx-appearance{margin:14px 0 20px;padding:12px;border:1px solid #24df87;border-radius:12px;background:rgba(16,16,16,.92);color:#fff}
+.nx-appearance summary{color:#24df87;cursor:pointer;font-weight:bold}
+.nx-appearance label{display:block;margin:10px 0 4px;color:#24df87;font-size:14px}
 .nx-appearance select,.nx-appearance input{width:100%;max-width:100%;margin:0;padding:8px;font-size:14px;color:white;background:#222;border:1px solid #777;border-radius:6px}
 .nx-photo{position:relative;margin:12px 0;overflow:hidden;border-radius:8px;background:#090909}
 .nx-photo img{display:block;width:100%;height:auto;object-fit:contain}
 .nx-photo[hidden],#nx-bg[hidden]{display:none}
 #nx-photo-note{display:block;color:#ccc;font-size:12px;margin-top:8px;line-height:1.4}
-</style></head>
+</style><style>body{background:#061019}header{background:linear-gradient(135deg,#07141e,#073624);border-bottom:2px solid #24df87}h1{font-style:italic;letter-spacing:1px} .panel{background:#0c1c25;border:1px solid #24463c}.match{background:#10252d;border:1px solid #25463e;border-radius:12px;padding:16px;margin:12px 0}.match button{width:100%}button{background:#142a32}button.active,.gold{background:#24df87;color:#061019}header p{color:#b7d5cb}</style></head>
 
 <body>
 <header>
   <small>NEXORA CAPITAL</small>
   <h1>NEXORA SPORTS</h1>
-  <p>Calendario deportivo • Versión 4.8</p>
+  <p>Calendario deportivo automático</p>
 </header>
 
 <main><details class="nx-appearance" open><summary>Apariencia · fondo NEXORA</summary><div class="nx-photo" id="nx-photo-preview" hidden><img id="nx-photo-img" alt="Imagen de fondo completa"></div><label for="nx-shade">Intensidad del fondo</label><select id="nx-shade"><option value="0.25">Claro · 25%</option><option value="0.5">Medio · 50%</option><option value="0.75" selected>Oscuro · 75%</option></select><label for="nx-photo-file">Seleccionar fotografía</label><input id="nx-photo-file" type="file" accept="image/png,image/jpeg,image/webp"><small id="nx-photo-note" role="status">La imagen se guarda solo en este navegador. No se sube al servidor.</small></details>
@@ -120,12 +120,7 @@ body{position:relative;isolation:isolate;min-height:100vh}
   <div class="grid" id="leagues"></div>
 
   <h3>Próximos partidos</h3>
-  <div class="filters">
-    <button id="d7" class="active"
-      onclick="changeDays(7)">7 días</button>
-    <button id="d14"
-      onclick="changeDays(14)">14 días</button>
-  </div>
+  <p class="muted">Calendario automático de próximos partidos</p>
 
   <button class="gold"
     onclick="loadMatches()">
@@ -172,11 +167,11 @@ const leagues = {
   seriea: "Serie A",
   laliga: "La Liga",
   bundesliga: "Bundesliga",
-  eredivisie: "Eredivisie"
+  eredivisie: "Eredivisie", ligue1: "Ligue 1", belgium: "Pro League"
 };
 
 let league = "premier";
-let days = 7;
+
 let selected = "";
 
 const $ = id => document.getElementById(id);
@@ -197,12 +192,7 @@ function renderLeagues() {
   });
 }
 
-function changeDays(value) {
-  days = value;
-  $("d7").className = days === 7 ? "active" : "";
-  $("d14").className = days === 14 ? "active" : "";
-  loadMatches();
-}
+
 
 async function loadMatches() {
   $("status").textContent = "Consultando partidos...";
@@ -211,8 +201,7 @@ async function loadMatches() {
 
   try {
     const response = await fetch(
-      "/api/matches?league=" + league +
-      "&days=" + days
+      "/api/matches?league=" + league
     );
 
     if (!response.ok) {
@@ -325,6 +314,7 @@ function calculate() {
 }
 
 renderLeagues();
+loadMatches();
 </script>
 <script id="nexora-appearance-js">
 (()=>{const $id=id=>document.getElementById(id),shade=$id("nx-shade"),file=$id("nx-photo-file"),note=$id("nx-photo-note"),preview=$id("nx-photo-preview"),pic=$id("nx-photo-img");const bg=document.createElement("div");bg.id="nx-bg";bg.hidden=true;bg.setAttribute("aria-hidden","true");const bgPic=document.createElement("img");bgPic.alt="";bg.append(bgPic);document.body.prepend(bg);
