@@ -1,0 +1,11 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const {summarize,compare}=require("./sport-intelligence"),{analyze}=require("./nexo-ia-sport");
+const now=Date.parse("2026-12-16T12:00:00Z");
+const event=(id,day,gf=2,ga=1,completed=true)=>({id,date:"2026-12-"+String(day).padStart(2,"0")+"T10:00:00Z",status:{type:{completed}},competitions:[{competitors:[{team:{id:"1"},homeAway:"home",score:String(gf)},{team:{id:"2"},homeAway:"away",score:String(ga)}]}]});
+test("deduplicates and excludes future and unfinished matches",()=>{const e=event("a",1);assert.equal(summarize([e,e,event("b",17),event("c",2,0,0,false)],"1",now).overall.matches,1)});
+test("rejects absent and invalid scores",()=>{const e=event("a",1);e.competitions[0].competitors[0].score="";assert.equal(summarize([e,event("b",2,-1)],"1",now).overall.matches,0)});
+test("venue and direct meetings",()=>{const c=compare([event("a",1)],"1","2",now);assert.equal(c.home.home.wins,1);assert.equal(c.away.away.losses,1);assert.equal(c.headToHead.overall.matches,1)});
+test("insufficient sample blocks analysis",()=>assert.equal(analyze(compare([event("a",1)],"1","2",now)).status,"INSUFFICIENT_DATA"));
+test("five games yield descriptive metrics",()=>{const c=compare(Array.from({length:5},(_,i)=>event(String(i),i+1)),"1","2",now);const n=analyze(c);assert.equal(n.home.points,15);assert.equal(n.away.points,0);assert.equal(n.profiles.home.averageGoalsFor,2);assert.equal(n.status,"DESCRIPTIVE")});
+test("identical teams rejected",()=>assert.throws(()=>compare([],"1","1",now)));
