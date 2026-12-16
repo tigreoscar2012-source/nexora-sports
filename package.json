@@ -1,11 +1,11 @@
-
 {
   "name": "nexora-sports",
   "version": "4.8.0",
   "private": true,
   "description": "NEXORA SPORTS",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=20"
