@@ -16,4 +16,10 @@ function summarize(events,teamId,now=Date.now()){
  const stats=r=>({matches:r.length,wins:r.filter(x=>x.result==="W").length,draws:r.filter(x=>x.result==="D").length,losses:r.filter(x=>x.result==="L").length,goalsFor:r.reduce((s,x)=>s+x.gf,0),goalsAgainst:r.reduce((s,x)=>s+x.ga,0)});
  return {overall:stats(unique),home:stats(unique.filter(x=>x.venue==="home")),away:stats(unique.filter(x=>x.venue==="away")),recent:unique.slice(0,5),coverage:unique.length?"observed":"no_data"};
 }
-module.exports={leagues,summarize};
+function compare(events,homeId,awayId,now=Date.now()){
+ if(String(homeId)===String(awayId))throw Error("Equipos idénticos");
+ const home=summarize(events,homeId,now),away=summarize(events,awayId,now);
+ const h2h=events.filter(e=>{const c=e.competitions?.[0]?.competitors||[];return c.some(x=>String(x.team?.id)===String(homeId))&&c.some(x=>String(x.team?.id)===String(awayId))});
+ return {home,away,headToHead:summarize(h2h,homeId,now),coverage:home.overall.matches>=5&&away.overall.matches>=5?"minimum_sample_met":"insufficient",note:"Estadísticas descriptivas; no probabilidades de victoria."};
+}
+module.exports={leagues,summarize,compare};
